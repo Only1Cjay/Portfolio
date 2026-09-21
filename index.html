@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cjay's Build Log — Holiday 2026</title>
+<style>
+  /* ============================================================
+     THEME TOKENS
+     Light and dark share the same variable names, so all
+     components just reference var(--x) and adapt automatically.
+     To retune the whole site, edit these two blocks.
+     ============================================================ */
+  :root{
+    --green:#3e7a5b;
+    --blue:#3b6ea5;
+    --teal:#2f7a78;
+    --purple:#6b5ca5;
+    --amber:#b8863b;
+    --grey:#8a8578;
+
+    --green-tint:#e4ede7;
+    --blue-tint:#e3ebf3;
+    --teal-tint:#e2eeed;
+    --purple-tint:#eae7f3;
+    --amber-tint:#f3ebdc;
+    --grey-tint:#eae8e2;
+  }
+
+  /* ---------- LIGHT — soft paper ---------- */
+  html[data-theme="light"]{
+    --bg:#e6e1d4;              /* desk behind the paper */
+    --sheet:#f6f1e4;           /* the paper itself */
+    --card:#fbf8ef;            /* index-card on the paper */
+    --card-hover:#ffffff;
+    --ink:#2a2620;
+    --ink-soft:#55504a;
+    --muted:#8f887a;
+    --line:rgba(60,52,40,0.14);
+    --line-strong:rgba(60,52,40,0.42);
+    --shadow:0 1px 0 rgba(255,255,255,0.6) inset,
+             0 6px 14px rgba(60,52,40,0.10),
+             0 1px 2px rgba(60,52,40,0.08);
+    --shadow-hover:0 1px 0 rgba(255,255,255,0.7) inset,
+                   0 12px 26px rgba(60,52,40,0.16),
+                   0 2px 4px rgba(60,52,40,0.10);
+    --chip-bg:#e9e3d3;
+    --tree-line:rgba(60,52,40,0.30);
+    /* paper grain layers */
+    --paper-grain:
+      radial-gradient(rgba(120,100,70,0.045) 1px, transparent 1px),
+      radial-gradient(rgba(120,100,70,0.035) 1px, transparent 1px);
+    --paper-grain-size:3px 3px, 7px 7px;
+    --paper-grain-pos:0 0, 2px 2px;
+  }
+
+  /* ---------- DARK ---------- */
+  html[data-theme="dark"]{
+    --bg:#0f1115;
+    --sheet:#15181e;
+    --card:#1b1f27;
+    --card-hover:#20242e;
+    --ink:#ecebe4;
+    --ink-soft:#b6b4ab;
+    --muted:#7d7a70;
+    --line:rgba(236,235,228,0.10);
+    --line-strong:rgba(236,235,228,0.30);
+    --shadow:0 10px 24px rgba(0,0,0,0.45);
+    --shadow-hover:0 16px 34px rgba(0,0,0,0.60);
+    --chip-bg:#232833;
+    --tree-line:rgba(236,235,228,0.28);
+    --paper-grain:none;
+    --paper-grain-size:0 0;
+    --paper-grain-pos:0 0;
+
+    --green-tint:#1e2b24;
+    --blue-tint:#1c2733;
+    --teal-tint:#1b2a29;
+    --purple-tint:#252232;
+    --amber-tint:#2c2618;
+    --grey-tint:#23262b;
+
+    --green:#6fb894;
+    --blue:#7ba6d9;
+    --teal:#6fb8b6;
+    --purple:#a89ad9;
+    --amber:#d9a95e;
+    --grey:#a09a8c;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height:100vh;
+    transition:background .25s ease, color .25s ease;
+  }
+
+  .sheet{
+    background-color:var(--sheet);
+    background-image:var(--paper-grain);
+    background-size:var(--paper-grain-size);
+    background-position:var(--paper-grain-pos);
+    max-width:980px;
+    margin:0 auto;
+    min-height:100vh;
+    padding:36px 28px 60px;
+    transition:background .25s ease;
+    /* subtle paper edge */
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.5) inset,
+      0 0 0 1px rgba(60,52,40,0.06);
+  }
+
+  /* ---------- Masthead ---------- */
+  header.masthead{
+    border-bottom:2px solid var(--line-strong);
+    padding-bottom:18px;
+    margin-bottom:28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  header.masthead h1{
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:34px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  header.masthead .sub{
+    font-size:13px;
+    color:var(--muted);
+    font-family:"IBM Plex Mono", monospace;
+    margin-top:6px;
+  }
+  .masthead-right{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .count{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:13px;
+    color:var(--muted);
+    text-align:right;
+  }
+
+  /* ---------- Theme toggle ---------- */
+  .theme-toggle{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12.5px;
+    background:var(--card);
+    color:var(--ink);
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    padding:6px 12px 6px 10px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:background .15s ease, transform .12s ease, box-shadow .15s ease;
+    box-shadow:var(--shadow);
+  }
+  .theme-toggle:hover{
+    background:var(--card-hover);
+    transform:translateY(-1px);
+    box-shadow:var(--shadow-hover);
+  }
+  .theme-toggle .icon{
+    display:inline-block;
+    width:16px;
+    text-align:center;
+    font-size:14px;
+    line-height:1;
+  }
+
+  /* ---------- Filter chips ---------- */
+  .filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .filter-chip{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11.5px;
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px 12px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .filter-chip:hover{
+    color:var(--ink);
+    border-color:var(--line-strong);
+  }
+  .filter-chip.active{
+    background:var(--ink);
+    color:var(--sheet);
+    border-color:var(--ink);
+  }
+
+  /* ---------- Overview grid ---------- */
+  #overview .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px,1fr));
+    gap:18px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:5px solid var(--tint, var(--grey));
+    border-radius:6px;
+    padding:18px 18px 16px;
+    cursor:pointer;
+    transition:transform .14s ease, box-shadow .14s ease, background .15s ease, border-color .15s ease;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    box-shadow:var(--shadow-hover);
+    background:var(--card-hover);
+  }
+  .card:focus-visible{
+    outline:2px solid var(--tint, var(--blue));
+    outline-offset:2px;
+  }
+  .card .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+  }
+  .card h3{
+    margin:0;
+    font-size:17px;
+    font-family:Georgia, "Times New Roman", serif;
+    line-height:1.25;
+  }
+  .status-chip{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:10.5px;
+    padding:3px 9px;
+    border-radius:999px;
+    white-space:nowrap;
+    background:var(--tint-bg, var(--grey-tint));
+    color:var(--tint, var(--grey));
+    flex-shrink:0;
+  }
+  .card p.desc{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.5;
+    color:var(--ink-soft);
+  }
+  .card .stack{
+    font-size:11.5px;
+    font-family:"IBM Plex Mono", monospace;
+    color:var(--muted);
+    margin-top:auto;
+    padding-top:6px;
+    border-top:1px dashed var(--line);
+  }
+  .card .open-hint{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11px;
+    color:var(--tint, var(--muted));
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  .card:hover .open-hint{ opacity:1; }
+
+  /* ---------- Detail view ---------- */
+  #detail{ display:none; }
+  #detail.active{ display:block; }
+  #overview.hidden{ display:none; }
+
+  .back-btn{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:13px;
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+    padding:7px 13px;
+    cursor:pointer;
+    margin-bottom:22px;
+    transition:all .15s ease;
+  }
+  .back-btn:hover{
+    background:var(--ink);
+    color:var(--sheet);
+    border-color:var(--ink);
+  }
+
+  .detail-head{
+    border-bottom:2px solid var(--tint, var(--grey));
+    padding-bottom:18px;
+    margin-bottom:24px;
+  }
+  .detail-head h2{
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:28px;
+    margin:0 0 8px;
+    line-height:1.2;
+  }
+  .detail-head .meta-line{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .detail-head .desc{
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--ink-soft);
+    max-width:65ch;
+  }
+  .detail-head .meta-row{
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .links-row a{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12.5px;
+    color:var(--tint, var(--blue));
+    text-decoration:none;
+    border:1px solid var(--tint, var(--blue));
+    border-radius:6px;
+    padding:5px 11px;
+    transition:all .15s ease;
+    display:inline-block;
+  }
+  .links-row a:hover{
+    background:var(--tint, var(--blue));
+    color:var(--card);
+  }
+
+  /* ============================================================
+     TREE / OUTLINE
+     ============================================================ */
+  .tree-section{
+    margin-bottom:26px;
+  }
+  .tree-section > h4{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12px;
+    color:var(--muted);
+    margin:0 0 12px;
+    padding-bottom:6px;
+    border-bottom:1px solid var(--line);
+    letter-spacing:0.04em;
+    text-transform:none;
+  }
+
+  ul.tree,
+  ul.tree ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+    position:relative;
+  }
+
+  ul.tree ul{
+    padding-left:22px;
+    margin-left:6px;
+    border-left:1px solid var(--tree-line);
+  }
+
+  ul.tree li{
+    position:relative;
+    padding:5px 0 5px 22px;
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--ink);
+  }
+
+  ul.tree li::before{
+    content:"";
+    position:absolute;
+    left:2px;
+    top:14px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--ink);
+    opacity:0.65;
+  }
+
+  ul.tree ul li::before{
+    left:2px;
+  }
+
+  ul.tree li.branch{
+    padding-left:26px;
+  }
+  ul.tree li.branch::before{
+    display:none;
+  }
+  ul.tree li.branch > .toggle{
+    position:absolute;
+    left:2px;
+    top:6px;
+    width:16px;
+    height:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:10px;
+    color:var(--muted);
+    background:transparent;
+    border:none;
+    padding:0;
+    user-select:none;
+    transition:transform .15s ease, color .15s ease;
+    line-height:1;
+  }
+  ul.tree li.branch > .toggle:hover{
+    color:var(--ink);
+  }
+  ul.tree li.branch.open > .toggle{
+    transform:rotate(90deg);
+  }
+  ul.tree li.branch > .branch-label{
+    font-weight:600;
+    letter-spacing:0.01em;
+    text-transform:none;
+  }
+
+  ul.tree li.branch:not(.open) > ul{
+    display:none;
+  }
+
+  ul.tree.bugs li::before{
+    background:#c0695a;
+    opacity:0.9;
+  }
+
+  footer{
+    margin-top:44px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  @media print{
+    body{ background:white; color:black; }
+    .sheet{ box-shadow:none; background-image:none; }
+    .back-btn, .theme-toggle, .filters{ display:none; }
+    .card{ box-shadow:none; }
+    ul.tree li.branch > ul{ display:block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <div>
+      <h1>Cjay's Build Log</h1>
+      <div class="sub">Holiday 2026 — Vibe-Coded Projects</div>
+    </div>
+    <div class="masthead-right">
+      <div class="count" id="project-count"></div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+        <span class="icon" id="theme-icon">☾</span>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overview">
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="detail"></div>
+
+  <footer>Made by Only1Cjay — click a project to open its file</footer>
+</div>
+
+<script>
+/* ============================================================
+   HOW TO EDIT THIS FILE — cheat sheet
+   ============================================================
+
+   Everything is generated from the `projects` array below.
+   Each project has a `tree` (features outline) and `bugs`.
+
+   --- TREE STRUCTURE ---
+   The `tree` is an array of nodes. Each node is either:
+
+     LEAF (a bullet point):
+       { "text": "Some feature line" }
+
+     BRANCH (a heading with children below it — has a triangle):
+       { "text": "HEADER", "children": [ ...more nodes... ] }
+
+   You can nest as deep as you want — children can themselves
+   have children. Just keep adding "children": [ ... ].
+
+   --- ADDING A PROJECT ---
+   Copy a whole { ... } block and paste it as a new entry.
+   Edit:
+     id:       unique slug, no spaces
+     name:     display name
+     date:     shown under the title (e.g. "September 14")
+     tint:     green | blue | teal | purple | amber | grey
+     status:   short pill text ("Live", "Shelved", etc.)
+     stack:    one line describing how it's built
+     desc:     1–2 sentence description
+     link:     real URL, or "#" as a placeholder
+     tree:     array of nodes (see above)
+     bugs:     array of plain strings (use [] if none)
+
+   --- COMMON MISTAKES ---
+   - Every string needs matching quotes.
+   - Every field needs a comma after it EXCEPT the last one.
+   - Every project block needs a comma after its closing } EXCEPT
+     the last project in the array.
+   - Every node in a tree needs a comma after it EXCEPT the last.
+   - If the page goes blank after an edit, open the browser
+     console (F12) — it will point at the exact line.
+
+   ============================================================ */
+
+const projects = [
+  {
+    id: "study-tracker",
+    name: "CJay's Study Tracker",
+    date: "September 14",
+    tint: "green",
+    status: "Live",
+    stack: "Google Sheets + Apps Script",
+    desc: "Study dashboard tracking recall stages (Blind Recon, Deep Read, Blurted, Anki) across Biochem, Botany, Zoology, Anatomy and Physiology.",
+    link: "#",
+    tree: [
+      { text: "V1 — Currently LIVE" },
+      { text: "Built on Google Sheets + Apps Script infrastructure." },
+      { text: "Design made to match the CGPA tracker's soft-shadow visual language." },
+      {
+        text: "HEADER",
+        children: [
+          { text: "Web-app name" },
+          { text: "Theme toggle (light/dark modes)" }
+        ]
+      },
+      {
+        text: "BODY",
+        children: [
+          { text: "Glowing Hero card with streak counter" },
+          { text: "3 individual cards showing total courses, those finished & those in progress" },
+          { text: "Search tab (without a modal) with filters for proper searches." },
+          {
+            text: "Status filters",
+            children: [
+              { text: "All / Not Started / In Progress / Completed" }
+            ]
+          },
+          { text: "A glowing \"ADD TOPIC\" button for adding of new courses to be tracked." },
+          { text: "Backup, print & compact view buttons" },
+          { text: "Collapsible Course progress horizontal bar chart" },
+          {
+            text: "Tappable dashboard checkboxes synced live to the sheet",
+            children: [
+              { text: "Each course added is tracked on four categories with checkboxes after completion (Blind Recon, Deep Read, blurted & anki digitized)" },
+              { text: "Once a course's four boxes are checked completely, the course is marked as completed & relayed back to the Google sheets." },
+              { text: "onEdit auto-sets new rows to \"Not Started\"" },
+              { text: "Last-updated relative timestamp shown per course card" }
+            ]
+          }
+        ]
+      },
+      {
+        text: "FOOTER",
+        children: [
+          { text: "Export as CSV button for backup purposes" }
+        ]
+      }
+    ],
+    bugs: [
+      "Add Topic in-app never writes back to the sheet — google.script.run fails silently with no error. Diagnosed as a stale-deployment quirk, not a code defect. Workaround: add rows manually in the sheet.",
+      "Skipped exam countdown feature — no exam dates set yet, may revisit."
+    ]
+  },
+  {
+    id: "cgpa-tracker",
+    name: "CGPA Tracker / Calculator",
+    date: "September 18",
+    tint: "green",
+    status: "Live",
+    stack: "Google Sheets + Apps Script",
+    desc: "Standalone CGPA calculator for a 6-year, 5.0-scale program — semester-by-semester with automatic cumulation.",
+    link: "#",
+    tree: [
+      { text: "V1 — inspired by Testwiz — Currently LIVE." },
+      { text: "Built on Google Sheets + Apps Script infrastructure" },
+      { text: "Hero card with total taken units + number of courses included in those units. Cumulative GPA shown in bold as well as grade tier (first class, second class upper ete)" },
+      { text: "Theme toggle (Light/Dark modes)" },
+      { text: "Collapsible Tabs" },
+      {
+        text: "WHAT-IF Simulator",
+        children: [
+          { text: "Allows you to predict your CGPA on the units you take next semester + your expected grade" }
+        ]
+      },
+      {
+        text: "Where you are headed Tab",
+        children: [
+          { text: "A rough estimate of your remaining total units & an expected grade." }
+        ]
+      },
+      {
+        text: "Target calculator",
+        children: [
+          { text: "Input your target GPA & get the number of A grade units needed to reach your target." }
+        ]
+      },
+      {
+        text: "Basic Add course Tab",
+        children: [
+          { text: "For adding courses, grades & units" },
+          { text: "Dedicated course code field (separate from grade/units)" }
+        ]
+      },
+      { text: "Semester on/off toggle to exclude courses (from being added to the calculated CGpa) without deleting them." },
+      { text: "Best / worst semester highlight" },
+      { text: "CGPA trend line chart" },
+      { text: "Undo-on-delete toast, loading state, friendly empty state" },
+      { text: "Manual Add-to-Home-Screen shortcut in place of a full PWA" },
+      {
+        text: "STYLING",
+        children: [
+          { text: "Rounded buttons, all-caps text" },
+          { text: "Dark mode, soft-shadow cards, no hard borders" }
+        ]
+      },
+      {
+        text: "Footer part",
+        children: [
+          { text: "Export as CSV action link that is hidden to enable a backup file to be downloaded to restore as backup incase of any hiccups." },
+          { text: "Download Year/Semester Report as PDF action link, hidden in the footer." }
+        ]
+      },
+      {
+        text: "Bugs Encountered.",
+        children: [
+          { text: "A course code after being inputted, isn't saved & therefore deletes once the user moves to the next line. - Currently fixed." }
+        ]
+      },
+      { text: "V2 — Currently in progress." }
+    ],
+    bugs: [
+      "Mobile bug: a just-entered course code could vanish when moving to the next line, needing re-entry — suspected same stale-deployment root cause as the Study Tracker bug. (Fixed.)"
+    ]
+  },
+  {
+    id: "book-tracker",
+    name: "Book Tracker",
+    date: "Shelved",
+    tint: "grey",
+    status: "Shelved",
+    stack: "Google Sheets + Apps Script",
+    desc: "Personal reading tracker — title, author, genre, status, dates, 5-star rating, notes — separate from academic tools.",
+    link: "#",
+    tree: [
+      { text: "V1 — Shelved" },
+      { text: "Built on Google Sheets + Apps Script infrastructure" },
+      {
+        text: "FEATURES",
+        children: [
+          { text: "Fixed genre dropdown (17 categories), 5-star rating" },
+          { text: "Clean sortable list, no dashboard/stats clutter" },
+          { text: "Search bar plus status/genre filters" },
+          { text: "Same soft-card visual style as CGPA/Study trackers" }
+        ]
+      }
+    ],
+    bugs: [
+      "Persistent \"Server returned an empty response\" on page refresh (not on a fresh open) — reproduced across rebuilds, browsers, and tabs. Ruled out as a platform-level Apps Script quirk rather than a code bug.",
+      "Shelved after the bug survived multiple full rebuilds — logic carried forward into BookHabits instead."
+    ]
+  },
+  {
+    id: "budgeting-dashboard",
+    name: "Budgeting Dashboard",
+    date: "Mid-rebuild",
+    tint: "blue",
+    status: "Mid-rebuild",
+    stack: "Migrating: Sheets/Apps Script → single-file HTML (GitHub Pages)",
+    desc: "Income vs. expense tracker with category charts, recurring entries, and a running savings total — being rebuilt to match the BookHabits UI.",
+    link: "#",
+    tree: [
+      { text: "V1 — Mid-rebuild" },
+      { text: "Migrating off Google Sheets + Apps Script onto the single-file HTML (GitHub Pages) pattern." },
+      { text: "Being rebuilt to match the BookHabits UI." },
+      {
+        text: "FEATURES",
+        children: [
+          { text: "Tracks both income and expenses with free-text categories" },
+          { text: "Recurring-expense flag with a one-tap \"add this again\" shortcut" },
+          { text: "Monthly bar chart of category breakdown" },
+          { text: "Month selector, search + filter by category/type" },
+          { text: "Savings tracked as an all-time running total, separate from income/expense net, with its own history list" },
+          { text: "Misc-transaction notes tracker, grouped by date, separate from per-entry notes" },
+          { text: "View-only mode (?view=1) with frozen sample data" },
+          { text: "Independent undo toasts per section (entries / savings / notes)" },
+          { text: "One global currency setting, explicit Done/Save per entry" },
+          { text: "Cool blue tint carried over into the rebuild" }
+        ]
+      }
+    ],
+    bugs: [
+      "Telegram bot integration abandoned — persistent Apps Script webhook authorization error (302 / UrlFetchApp permission issue) couldn't be resolved.",
+      "Currently mid-migration off Sheets/Apps Script onto the single-file HTML pattern — feature parity in progress, no cuts planned."
+    ]
+  },
+  {
+    id: "cjaycards",
+    name: "CjayCards",
+    date: "Live",
+    tint: "teal",
+    status: "Live",
+    stack: "Single HTML file (GitHub Pages)",
+    desc: "Flashcard web app with a cross-device \"Share via Link\" sync feature, no user accounts required.",
+    link: "#",
+    tree: [
+      { text: "V1 — Live" },
+      { text: "Built as a single HTML file, hosted on GitHub Pages." },
+      {
+        text: "FEATURES",
+        children: [
+          { text: "Decks, cards, tags and progress transferable via a shareable link" },
+          { text: "Sync built on the Google Drive API" }
+        ]
+      }
+    ],
+    bugs: [
+      "Pastebin API and file.io both failed with CORS \"Failed to fetch\" errors — abandoned.",
+      "JSONBin.io, jsonblob.com and GitHub Gists also hit errors during evaluation.",
+      "Landed on Google Drive API/Console for sync — working reliably."
+    ]
+  },
+  {
+    id: "cjaynotes",
+    name: "CjayNotes",
+    date: "Live",
+    tint: "purple",
+    status: "Live",
+    stack: "Single HTML file (GitHub Pages)",
+    desc: "Note-tracking app with folders, tags, favorites and archiving, built on the same single-file pattern as CjayCards.",
+    link: "#",
+    tree: [
+      { text: "V1 — Live" },
+      { text: "Built as a single HTML file, hosted on GitHub Pages." },
+      { text: "Same single-file pattern as CjayCards." },
+      {
+        text: "FEATURES",
+        children: [
+          { text: "Folders, tags, favorites, archiving" },
+          { text: "Custom modal system and a FAB menu" },
+          { text: "Google Drive sync (push/pull backup) via the same OAuth Client ID as CjayCards" },
+          { text: "Local JSON export/import backup" }
+        ]
+      }
+    ],
+    bugs: []
+  },
+  {
+    id: "bookhabits",
+    name: "BookHabits",
+    date: "v1 built — sync pending",
+    tint: "blue",
+    status: "v1 built",
+    stack: "Single HTML file (GitHub Pages)",
+    desc: "Habit tracker with a built-in book-tracking sub-section, replacing the shelved standalone Book Tracker.",
+    link: "#",
+    tree: [
+      { text: "V1 — built, sync pending" },
+      { text: "Replaces the shelved standalone Book Tracker." },
+      {
+        text: "HABITS",
+        children: [
+          { text: "Flat list (no categories)" },
+          { text: "7-day dot strip" },
+          { text: "Streak count" },
+          { text: "Archive or permanent delete" }
+        ]
+      },
+      {
+        text: "BOOKS",
+        children: [
+          { text: "Search, status/genre filters" },
+          { text: "5-star picker" },
+          { text: "Sortable card list" }
+        ]
+      },
+      {
+        text: "DESIGN",
+        children: [
+          { text: "Cool blue palette for Habits, cool green for Books" },
+          { text: "Habits tab opens by default" }
+        ]
+      },
+      { text: "v1 running on localStorage only" }
+    ],
+    bugs: [
+      "Google Drive sync not yet added — planned as a follow-up once v1 is stable."
+    ]
+  },
+  {
+    id: "command-center",
+    name: "Student Command Center",
+    date: "In progress",
+    tint: "amber",
+    status: "In progress",
+    stack: "Google Sheets + Apps Script",
+    desc: "Task and deadline command center — to-do list, calendar view, reminders and progress tracking, in a warm amber-gold tint.",
+    link: "#",
+    tree: [
+      { text: "V1 — In progress" },
+      { text: "Warm amber-gold tint." },
+      {
+        text: "FEATURES",
+        children: [
+          { text: "Task list (title + due date) and calendar view kept in sync as two views of the same data" },
+          { text: "Calendar dots mark days with tasks; tapping a day reveals its tasks" },
+          { text: "Monthly productivity bar (done vs. remaining)" },
+          { text: "Secondary semester progress bar with editable start/end dates" },
+          { text: "In-app due/overdue banner as the primary reminder, with an optional email toggle via MailApp" },
+          { text: "Hidden footer link to download a weekly or monthly PDF review report, chosen at download time" },
+          { text: "Same soft-card visual language as the other trackers" }
+        ]
+      }
+    ],
+    bugs: [
+      "True push notifications (working while the app is closed) parked as a non-trivial stretch goal — needs a service worker and VAPID keys."
+    ]
+  }
+];
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+const THEME_KEY = "cjay-build-log-theme";
+const root = document.documentElement;
+
+function applyTheme(theme){
+  root.setAttribute("data-theme", theme);
+  const icon = document.getElementById("theme-icon");
+  const label = document.getElementById("theme-label");
+  if(theme === "dark"){ icon.textContent = "☾"; label.textContent = "Dark"; }
+  else { icon.textContent = "☀"; label.textContent = "Light"; }
+}
+
+function initTheme(){
+  const saved = localStorage.getItem(THEME_KEY);
+  if(saved){ applyTheme(saved); return; }
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(prefersDark ? "dark" : "light");
+}
+
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  const current = root.getAttribute("data-theme");
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  localStorage.setItem(THEME_KEY, next);
+});
+
+initTheme();
+
+/* ============================================================
+   FILTER CHIPS
+   ============================================================ */
+let activeFilter = "All";
+
+function buildFilters(){
+  const statuses = ["All", ...new Set(projects.map(p => p.status))];
+  const wrap = document.getElementById("filters");
+  wrap.innerHTML = statuses.map(s => `
+    <button class="filter-chip${s === activeFilter ? " active" : ""}" data-status="${s}">${s}</button>
+  `).join('');
+  wrap.querySelectorAll(".filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.status;
+      buildFilters();
+      render();
+    });
+  });
+}
+
+/* ============================================================
+   TREE RENDERER
+   ============================================================ */
+function renderTree(nodes){
+  return `<ul class="tree">${nodes.map(node => renderNode(node)).join('')}</ul>`;
+}
+
+function renderNode(node){
+  const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+
+  if(hasChildren){
+    return `
+      <li class="branch open">
+        <button class="toggle" aria-label="toggle section" onclick="toggleBranch(event)">▶</button>
+        <span class="branch-label">${node.text}</span>
+        ${renderTree(node.children)}
+      </li>
+    `;
+  }
+
+  return `<li>${node.text}</li>`;
+}
+
+function toggleBranch(e){
+  e.stopPropagation();
+  const li = e.currentTarget.closest("li.branch");
+  if(li) li.classList.toggle("open");
+}
+
+function renderBugs(bugs){
+  if(!bugs || !bugs.length){
+    return `<p style="color:var(--muted); font-size:13px; font-family:'IBM Plex Mono',monospace;">No known issues.</p>`;
+  }
+  return `<ul class="tree bugs">${bugs.map(b => `<li>${b}</li>`).join('')}</ul>`;
+}
+
+/* ============================================================
+   OVERVIEW RENDER
+   ============================================================ */
+function render(){
+  document.getElementById("project-count").textContent = projects.length + " projects";
+  const grid = document.getElementById("grid");
+
+  const visible = activeFilter === "All"
+    ? projects
+    : projects.filter(p => p.status === activeFilter);
+
+  if(!visible.length){
+    grid.innerHTML = `<p style="color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:13px;">No projects match that filter.</p>`;
+    return;
+  }
+
+  grid.innerHTML = visible.map(p => `
+    <div class="card"
+         tabindex="0"
+         role="button"
+         aria-label="Open ${p.name}"
+         style="--tint:var(--${p.tint}); --tint-bg:var(--${p.tint}-tint);"
+         onclick="openDetail('${p.id}')"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${p.id}');}">
+      <div class="top">
+        <h3>${p.name}</h3>
+        <span class="status-chip">${p.status}</span>
+      </div>
+      <p class="desc">${p.desc}</p>
+      <div class="stack">${p.stack}</div>
+      <div class="open-hint">open project →</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   DETAIL RENDER
+   ============================================================ */
+function openDetail(id){
+  const p = projects.find(x => x.id === id);
+  if(!p) return;
+
+  document.getElementById("overview").classList.add("hidden");
+  const d = document.getElementById("detail");
+  d.classList.add("active");
+  d.style.setProperty("--tint", `var(--${p.tint})`);
+
+  d.innerHTML = `
+    <button class="back-btn" onclick="closeDetail()">← All projects</button>
+
+    <div class="detail-head" style="--tint:var(--${p.tint});">
+      <h2>${p.name}</h2>
+      <div class="meta-line">${p.date} · ${p.stack}</div>
+      <div class="desc">${p.desc}</div>
+      <div class="meta-row">
+        <span class="status-chip" style="--tint:var(--${p.tint}); --tint-bg:var(--${p.tint}-tint);">${p.status}</span>
+        <span class="links-row">
+          <a href="${p.link}" style="--tint:var(--${p.tint});" target="_blank" rel="noopener">open project ↗</a>
+        </span>
+      </div>
+    </div>
+
+    <div class="tree-section" style="--tint:var(--${p.tint});">
+      <h4>FEATURES</h4>
+      ${renderTree(p.tree)}
+    </div>
+
+    <div class="tree-section">
+      <h4>BUGS ENCOUNTERED</h4>
+      ${renderBugs(p.bugs)}
+    </div>
+  `;
+
+  window.scrollTo(0,0);
+}
+
+function closeDetail(){
+  document.getElementById("detail").classList.remove("active");
+  document.getElementById("detail").innerHTML = "";
+  document.getElementById("overview").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+
+buildFilters();
+render();
+</script>
+</body>
+</html>
