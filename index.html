@@ -407,7 +407,22 @@
     .hero-meta .cell{padding:22px 2px}
     .hero-meta .cell+.cell{border-left:none;border-top:1px solid var(--line-soft)}
     section{padding:88px 0}
-    .about-portrait-bg{width:min(78vw,380px);left:-22%;bottom:-2%;height:640px;opacity:calc(var(--about-photo-opacity)*.8)}
+    /* mobile about: single column, portrait in reserved empty space below stats */
+    #about{padding-bottom:470px}
+    .about-grid{grid-template-columns:1fr;gap:40px}
+    .about-statement{font-size:clamp(26px,7.4vw,32px)}
+    .about-copy p{font-size:16.5px}
+    .facts{margin-top:40px}
+    .about-portrait-bg{
+      width:min(72vw,320px);left:50%;right:auto;bottom:24px;height:420px;
+      transform:translateX(-50%);
+      opacity:calc(var(--about-photo-opacity)*2.1);
+      -webkit-mask-image:radial-gradient(ellipse 72% 66% at 50% 42%,#000 0%,rgba(0,0,0,.85) 46%,transparent 80%);
+              mask-image:radial-gradient(ellipse 72% 66% at 50% 42%,#000 0%,rgba(0,0,0,.85) 46%,transparent 80%);
+    }
+    #about::after{
+      background:linear-gradient(180deg,var(--bg) 0%,transparent 10%,transparent 72%,color-mix(in srgb,var(--bg) 28%,transparent) 90%,var(--bg) 100%);
+    }
     .section-head{margin-bottom:48px}
     .flagship{padding:38px 26px;border-radius:22px}
     .index-list{margin-top:56px}
